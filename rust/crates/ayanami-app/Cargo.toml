@@ -1,0 +1,40 @@
+[package]
+name = "ayanami-app"
+description = "Window, renderer, audio and touch input for the Rust port of FNF-AyanamiEngine"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[lib]
+# `cdylib` is loaded by the Android NativeActivity, `staticlib` is linked into
+# the iOS Xcode project, `lib` is used by the desktop binary and the tests.
+crate-type = ["lib", "cdylib", "staticlib"]
+
+[[bin]]
+name = "ayanami"
+path = "src/main.rs"
+
+[dependencies]
+ayanami-core = { path = "../ayanami-core" }
+log.workspace = true
+serde_json.workspace = true
+bytemuck = { version = "1", features = ["derive"] }
+pollster = "0.4"
+ab_glyph = "0.2"
+image = { version = "0.25", default-features = false, features = ["png"] }
+wgpu = "24"
+kira = { version = "0.12", default-features = false, features = ["cpal", "ogg", "vorbis", "mp3", "wav"] }
+
+[target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
+winit = { version = "0.30", default-features = false, features = ["rwh_06", "x11", "wayland", "wayland-dlopen"] }
+env_logger = "0.11"
+
+[target.'cfg(target_os = "ios")'.dependencies]
+winit = { version = "0.30", default-features = false, features = ["rwh_06"] }
+
+[target.'cfg(target_os = "android")'.dependencies]
+winit = { version = "0.30", default-features = false, features = ["rwh_06", "android-native-activity"] }
+android-activity = { version = "0.6", features = ["native-activity"] }
+ndk = "0.9"
+android_logger = "0.15"

@@ -1,0 +1,13 @@
+[package]
+name = "ayanami-core"
+description = "Platform-independent gameplay logic for the Rust port of FNF-AyanamiEngine"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+roxmltree.workspace = true
+log.workspace = true

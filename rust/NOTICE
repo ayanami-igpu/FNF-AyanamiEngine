@@ -1,0 +1,21 @@
+Ayanami Engine (Rust port)
+=========================
+
+This project is a Rust port of "FNF-AyanamiEngine"
+(https://github.com/ayanami-igpu/FNF-AyanamiEngine), which is itself a fork of
+Psych Engine by Shadow Mario and contributors. The gameplay rules ported here
+(Conductor timing, chart format handling, hit windows, scoring, health, sustain
+behaviour) follow the behaviour of the original Haxe source code.
+
+The original project is licensed under the Apache License, Version 2.0, and so is
+this port. See the LICENSE file.
+
+Credits of the original engine (from its README):
+  * Shadow Mario - Main Programmer and Head of Psych Engine
+  * Riveren - Main Artist/Animator of Psych Engine
+  * bbpanzu, crowplexus, Kamizeta, MaxNeton, Keoiki, SqirraRNG, EliteMasterEric,
+    MAJigsaw77, iFlicky, KadeDev, superpowers04, CheemsAndFriends, Ezhalt,
+    MaliciousBunny and every other contributor of Psych Engine.
+
+"Friday Night Funkin'" is a trademark of its respective owners. This repository
+does not ship any game assets; the game assets must be provided separately.

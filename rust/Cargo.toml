@@ -1,0 +1,27 @@
+[workspace]
+resolver = "2"
+members = ["crates/ayanami-core", "crates/ayanami-app"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+rust-version = "1.80"
+repository = "https://github.com/ayanami-igpu/FNF-AyanamiEngine"
+
+[workspace.dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+roxmltree = "0.21"
+log = "0.4"
+
+# Gameplay timing must stay accurate even in debug builds, so keep the
+# core crate optimized while the rest of the workspace builds quickly.
+[profile.dev.package.ayanami-core]
+opt-level = 2
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true
+panic = "abort"
