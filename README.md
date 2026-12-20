@@ -1,127 +1,87 @@
-![PsychionalEngineLogo](docs/img/PsychEngineLogoTweak.png)
+# FNF Ayanami Engine (Rust)
 
-Engine originally used on [Mind Games Mod](https://gamebanana.com/mods/301107), intended to be a fix for the vanilla version's many issues while keeping the casual play aspect of it. Also aiming to be an easier alternative to newbie coders.
+A Rust rewrite of the Ayanami Engine (a Psych Engine fork) that runs on **Windows, Linux, macOS, Android and iOS** from a single code base. It is a native port of the core gameplay: no Haxe, Lua or HScript runtime is involved.
 
-## Installation:
+<p align="center">
+  <img src="docs/img/bopeebo.png" width="49%" alt="Bopeebo">
+  <img src="docs/img/dad-battle.png" width="49%" alt="Dad Battle">
+</p>
+<p align="center">
+  <img src="docs/img/menu.png" width="49%" alt="Freeplay menu">
+  <img src="docs/img/phone-landscape.png" width="49%" alt="Wide phone screen">
+</p>
 
-Refer to [the Build Instructions](/docs/BUILDING.md)
+## Features
 
-## Customization:
+- Freeplay menu, countdown, notes and sustains, health, score, ratings, combo pop-ups, note splashes, camera zoom, character icons, pause, game over and results.
+- Psych Engine hit windows (45 / 90 / 135 ms), ghost tapping, botplay, practice mode, downscroll and middlescroll, scroll speed.
+- Reads the original chart, character, stage and week JSON files and Sparrow atlases from `assets/` unchanged, including legacy charts.
+- Touch controls: four screen columns are the four lanes, with multi-touch and sliding between lanes.
+- wgpu renderer (Vulkan, Metal, DX12) in a virtual 1280x720 space with letterboxing, so any screen shape works.
 
-If you wish to disable things like *Lua Scripts* or *Video Cutscenes*, you can refer to the `Project.xml` file.
+Not included: Lua/HScript modding, chart and character editors, video cutscenes, Discord RPC, achievements and the mods menu. Only the week 1 stage has its background layers; other stages use a flat background with the characters placed from the stage JSON.
 
-Inside `Project.xml`, you will find several variables to customize Psych Engine to your liking.
+## Run on desktop
 
-To start you off, disabling *Video Cutscenes* should be simple, simply delete the line `"VIDEOS_ALLOWED"` or comment it out by wrapping the line in XML-like comments, like this: `<!-- YOUR_LINE_HERE -->`
+Requires a recent stable Rust toolchain. On Linux install `libasound2-dev` and the X11/Wayland development packages first.
 
-Same goes for *Lua Scripts*, comment out or delete the line with `LUA_ALLOWED`, this and other customization options are all available within the `Project.xml` file.
+```sh
+cargo run --release
+```
 
-## Softcoding (.lua/.hx)
-For this you can head over to [the wiki](https://shadowmario.github.io/psychengine.lua)
+The game looks for `./assets` (or the `AYANAMI_ASSETS` environment variable).
 
-There you can learn how to use the 212 PlayState funcions in your mod!
+| Input | Action |
+|---|---|
+| `A S W D` / arrow keys | Lanes |
+| `Enter` / `Space` | Accept |
+| `Esc` | Pause / back |
+| Touch screen | Lanes and menus |
 
-## Credits:
-* Shadow Mario - Main Programmer and Head of Psych Engine.
-* Riveren - Main Artist/Animator of Psych Engine.
+Settings are stored in `~/.config/ayanami-rs/settings.json` (`%APPDATA%` on Windows).
 
-### Special Thanks
-* bbpanzu - Ex-Team Member (Programmer).
-* crowplexus - HScript Iris, Input System v3, and Other PRs.
-* Kamizeta - Creator of Pessy, Psych Engine's mascot.
-* MaxNeton - Loading Screen Easter Egg Artist/Animator.
-* Keoiki - Note Splash Animations and Latin Alphabet.
-* SqirraRNG - Crash Handler and Base code for Chart Editor's Waveform.
-* EliteMasterEric - Runtime Shaders support and Other PRs.
-* MAJigsaw77 - .MP4 Video Loader Library (hxvlc).
-* iFlicky - Composer of Psync, Tea Time and some sound effects.
-* KadeDev - Fixed some issues on Chart Editor and Other PRs.
-* superpowers04 - LUA JIT Fork.
-* CheemsAndFriends - Creator of FlxAnimate.
-* Ezhalt - Pessy's Easter Egg Jingle.
-* MaliciousBunny - Video for the Final Update.
+## Android
 
-***
+Needs the Android SDK and NDK, [`cargo-ndk`](https://github.com/bbqsrc/cargo-ndk) and Gradle.
 
-# Features
+```sh
+tools/build-android.sh assets            # debug APK
+tools/build-android.sh assets --release  # release APK
+```
 
-## Attractive animated dialogue boxes:
+`tools/prepare-assets.sh` bundles a smaller copy of the assets (no `.mp3` duplicates, no videos: 543 MB down to about 288 MB). That is still more than Google Play allows in a base APK, so a Play Store release needs asset packs.
 
-![Animated Dialogue Boxes](docs/img/dialogue.gif)
+## iOS
 
-## New Main Menu
-* A brand new menu that makes your experience even better!
-![Main Menu](docs/img/MainMenu.png)
+See [ios/README.md](ios/README.md) for building the static library and wiring it into an Xcode project.
 
-## Mod Support
-* Probably one of the main points of this engine, you can code in .lua files outside of the source code, making your own weeks without even messing with the source!
-* Comes with a Mod Organizing/Disabling Menu.
-![Mod Support](docs/img/ModsMenu.png)
+## Project layout
 
+| Path | Contents |
+|---|---|
+| `crates/ayanami-core` | Game logic with no GPU or audio dependency: charts, conductor, judging, sustains, health, score, atlases, characters, stages, weeks. |
+| `crates/ayanami-app` | Window, renderer, audio, input, screens, Android and iOS entry points. |
+| `android/`, `ios/`, `tools/` | Mobile projects and helper scripts. |
+| `assets/` | Game assets, used as they are. |
 
-## Atleast one change to every week:
-### Week 1:
-  * New Dad Left sing sprite
-  * Unused stage lights are now used
-  * Dad Battle has a spotlight effect for the breakdown
-### Week 2:
-  * Both BF and Skid & Pump does "Hey!" animations
-  * Thunders does a quick light flash and zooms the camera in slightly
-  * Added a quick transition/cutscene to Monster
-### Week 3:
-  * BF does "Hey!" during Philly Nice
-  * Blammed has a cool new colors flash during that sick part of the song
-### Week 4:
-  * Better hair physics for Mom/Boyfriend (Maybe even slightly better than Week 7's :eyes:)
-  * Henchmen die during all songs. Yeah :(
-### Week 5:
-  * Bottom Boppers and GF does "Hey!" animations during Cocoa and Eggnog
-  * On Winter Horrorland, GF bops her head slower in some parts of the song.
-### Week 6:
-  * On Thorns, the HUD is hidden during the cutscene
-  * Also there's the Background girls being spooky during the "Hey!" parts of the Instrumental
+## Development
 
-## Cool new Chart Editor changes and countless bug fixes
-![Chart Editor](docs/img/chart.png)
-* You can now chart "Event" notes, which are bookmarks that trigger specific actions that usually were hardcoded on the vanilla version of the game.
-* Your song's BPM can now have decimal values
-* You can manually adjust a Note's strum time if you're really going for milisecond precision
-* You can change a note's type on the Editor, it comes with five example types:
-  * Alt Animation: Forces an alt animation to play, useful for songs like Ugh/Stress
-  * Hey: Forces a "Hey" animation instead of the base Sing animation, if Boyfriend hits this note, Girlfriend will do a "Hey!" too.
-  * Hurt Notes: If Boyfriend hits this note, he plays a miss animation and loses some health.
-  * GF Sing: Rather than the character hitting the note and singing, Girlfriend sings instead.
-  * No Animation: Character just hits the note, no animation plays.
+```sh
+cargo test --workspace
+```
 
-## Multiple editors to assist you in making your own Mod
-![Master Editor Menu](docs/img/editors.png)
-* Working both for Source code modding and Downloaded builds!
+The tests include checks against the real assets: every base game chart, character, stage and week is parsed, and a perfect run of Bopeebo must finish with no misses.
 
-## Story mode menu rework:
-![Story Mode Menu](docs/img/storymode.png)
-* Added a different BG to every song (less Tutorial)
-* All menu characters are now in individual spritesheets, makes modding it easier.
+Screenshots without a display (software Vulkan such as lavapipe is enough):
 
-## Credits menu
-![Credits Menu](docs/img/credits.png)
-* You can add a head icon, name, description and a Redirect link for when the player presses Enter while the item is currently selected.
+```sh
+cargo run --release -- --screenshot out.png --song bopeebo --difficulty Normal --at 14 --botplay
+```
 
-## Awards/Achievements
-* The engine comes with 16 example achievements that you can mess with and learn how it works (Check Achievements.hx and search for "checkForAchievement" on PlayState.hx)
-![Achievements](docs/img/Achievements.png)
+## Status
 
-## Options menu:
-* You can change Note colors, Delay and Combo Offset, Controls and Preferences there.
- * On Preferences you can toggle Downscroll, Middlescroll, Anti-Aliasing, Framerate, Low Quality, Note Splashes, Flashing Lights, etc.
-![Options](docs/img/Options.png)
+Verified: the unit and asset tests, and rendering through a software Vulkan driver. **Not yet verified**: audio on a real device and the Android and iOS builds, because the required toolchains were not available during development. Bug reports for those targets are welcome.
 
-## Other gameplay features:
-* When the enemy hits a note, their strum note also glows.
-* Lag doesn't impact the camera movement and player icon scaling anymore.
-* Some stuff based on Week 7's changes has been put in (Background colors on Freeplay, Note splashes)
-* You can reset your Score on Freeplay/Story Mode by pressing Reset button.
-* You can listen to a song or adjust Scroll Speed/Damage taken/etc. on Freeplay by pressing Space.
-* You can enable "Combo Stacking" in Gameplay Options. This causes the combo sprites to just be one sprite with an animation rather than sprites spawning each note hit.
+## Credits
 
-
-#### Psych Engine by ShadowMario, Friday Night Funkin' by ninjamuffin99
+Based on [Psych Engine](https://github.com/ShadowMario/FNF-PsychEngine) by Shadow Mario and contributors (artwork by Riveren), and on the original FNF-AyanamiEngine. Friday Night Funkin' belongs to its creators. Licensed under Apache-2.0, see [LICENSE](LICENSE) and [NOTICE](NOTICE).
