@@ -1,4 +1,4 @@
-# FNF Ayanami Engine (Rust)
+# FNF Ayanami Engine (
 
 A Rust rewrite of the Ayanami Engine (a Psych Engine fork) that runs on **Windows, Linux, macOS, Android and iOS** from a single code base. It is a native port of the core gameplay: no Haxe, Lua or HScript runtime is involved.
 
