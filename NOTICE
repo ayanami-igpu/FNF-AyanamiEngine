@@ -18,4 +18,4 @@ Credits of the original engine (from its README):
     MaliciousBunny and every other contributor of Psych Engine.
 
 "Friday Night Funkin'" is a trademark of its respective owners. This repository
-does not ship any game assets; the game assets must be provided separately.
+The game assets in assets/ come from the original FNF-AyanamiEngine repository and keep their original licenses and credits.
