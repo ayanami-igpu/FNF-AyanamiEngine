@@ -1,0 +1,19 @@
+name: Release assets
+on:
+  push:
+    branches: [tmp-release]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 8a97df2a87eb99855783b997d28f62c563d70131
+      - name: Zip all assets
+        run: cd assets && zip -q -r ../ayanami-assets.zip .
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create assets-v1 ayanami-assets.zip --target main --title "Game assets" --notes "Full game assets. Extract into /storage/emulated/0/Ayanami/ (Android) or assets/ (desktop)."
