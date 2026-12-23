@@ -72,6 +72,22 @@ impl RawAssets for AndroidRaw {
     }
 }
 
+/// Looks in `top` first (user imported files), then in `bottom` (the APK).
+pub struct OverlayRaw {
+    pub top: Arc<dyn RawAssets>,
+    pub bottom: Arc<dyn RawAssets>,
+}
+
+impl RawAssets for OverlayRaw {
+    fn read(&self, path: &str) -> Option<Vec<u8>> {
+        self.top.read(path).or_else(|| self.bottom.read(path))
+    }
+
+    fn exists(&self, path: &str) -> bool {
+        self.top.exists(path) || self.bottom.exists(path)
+    }
+}
+
 /// Layered asset lookup. Cheap to clone.
 #[derive(Clone)]
 pub struct Assets {

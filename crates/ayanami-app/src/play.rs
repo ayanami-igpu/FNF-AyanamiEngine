@@ -21,6 +21,8 @@ use crate::sprites::{Cam, CharSprite};
 
 /// Default arrow colours (`0xAARRGGBB`): outline, centre, shadow. Port of the
 /// defaults of `ClientPrefs.data.arrowRGB`.
+use crate::layout::Layout;
+
 const ARROW_RGB: [[u32; 3]; LANES] = [
     [0xFFC24B99, 0xFFFFFFFF, 0xFF3C1F56],
     [0xFF00FFFF, 0xFFFFFFFF, 0xFF1542B7],
@@ -30,8 +32,7 @@ const ARROW_RGB: [[u32; 3]; LANES] = [
 const NOTE_COLORS: [&str; LANES] = ["purple", "blue", "green", "red"];
 const SING_ANIMS: [&str; LANES] = ["singLEFT", "singDOWN", "singUP", "singRIGHT"];
 const NOTE_SCALE: f32 = 0.7;
-const STRUM_X: f32 = 42.0;
-const STRUM_X_MIDDLE: f32 = -278.0;
+#[cfg(test)]
 const SWAG_WIDTH: f32 = 160.0 * 0.7;
 const ANIM_FPS: f32 = 24.0;
 
@@ -151,20 +152,25 @@ enum Phase {
 }
 
 /// Where a lane's receptor is drawn.
-fn strum_origin(settings: &ayanami_core::Settings, player: bool, lane: Lane) -> (f32, f32) {
-    let y = if settings.down_scroll { VIRTUAL_H - 150.0 } else { 50.0 };
-    let strum_line_x = if settings.middle_scroll { STRUM_X_MIDDLE } else { STRUM_X };
-    let mut x = strum_line_x + SWAG_WIDTH * lane as f32 + 50.0 + if player { VIRTUAL_W / 2.0 } else { 0.0 };
+fn strum_origin(layout: &Layout, settings: &ayanami_core::Settings, player: bool, lane: Lane) -> (f32, f32) {
+    let y = if settings.down_scroll { layout.strum_y_down } else { layout.strum_y_up };
+    let strum_line_x = if settings.middle_scroll { layout.strum_x_middle } else { layout.strum_x };
+    let mut x = strum_line_x + layout.note_spacing * lane as f32 + 50.0 + if player { VIRTUAL_W / 2.0 } else { 0.0 };
     if settings.middle_scroll && !player {
         x += 310.0;
         if lane > 1 {
             x += VIRTUAL_W / 2.0 + 25.0;
         }
     }
-    (x, y)
+    if player {
+        (x + layout.player_offset_x, y + layout.player_offset_y)
+    } else {
+        (x + layout.opponent_offset_x, y + layout.opponent_offset_y)
+    }
 }
 
 pub struct PlayScene {
+    layout: Layout,
     song_name: String,
     difficulty: String,
     song: Song,
@@ -316,6 +322,7 @@ impl PlayScene {
             note_frames,
             splash_sheet,
             health_bar,
+            layout: Layout::load(&assets),
             icon_bf,
             icon_dad,
             rating_images,
@@ -962,7 +969,7 @@ impl PlayScene {
             }
         };
         let centre = |player: bool, lane: Lane| -> (f32, f32) {
-            let (x, y) = strum_origin(settings, player, lane);
+            let (x, y) = strum_origin(&self.layout, settings, player, lane);
             (x + box_w / 2.0, y + box_h / 2.0)
         };
         let palette = |lane: Lane| Some(Palette::from_argb(ARROW_RGB[lane]));
@@ -1112,10 +1119,10 @@ impl PlayScene {
             return;
         }
         let bar_alpha = settings.health_bar_alpha as f32;
-        let bar_y = if settings.down_scroll { VIRTUAL_H * 0.11 } else { VIRTUAL_H * 0.89 };
+        let bar_y = if settings.down_scroll { self.layout.health_bar_y_down } else { self.layout.health_bar_y_up };
         let health = (self.field.health() / 2.0).clamp(0.0, 1.0) as f32;
         let (bar_w, bar_h) = self.health_bar.as_ref().map_or((601.0, 19.0), |s| s.frame_size(0));
-        let bar_x = (VIRTUAL_W - bar_w) / 2.0;
+        let bar_x = (VIRTUAL_W - bar_w) / 2.0 + self.layout.health_bar_offset_x;
 
         // Colour fill: the opponent owns the left part, the player grows from the right.
         let fill_w = bar_w - 6.0;
@@ -1153,7 +1160,7 @@ impl PlayScene {
             let frames = ((sw / 150.0) as usize).max(1);
             let frame = usize::from(losing && frames > 1);
             let (u0, u1) = (frame as f32 * 150.0 / sw, (frame as f32 + 1.0) * 150.0 / sw);
-            let size = 150.0 * scale;
+            let size = 150.0 * scale * self.layout.icon_scale;
             // Icons are scaled around their centre.
             let cx = x + 75.0 * scale;
             let cy = bar_y - 75.0 + 75.0;
@@ -1165,10 +1172,10 @@ impl PlayScene {
         }
 
         // Score line and song title.
-        let (tx, ty) = hud.map(VIRTUAL_W / 2.0, bar_y + 40.0, 1.0);
-        font.draw_outlined(gfx, &self.field.score_text(), tx, ty, 20.0 * self.score_bop * hud.zoom, [1.0; 4], Align::Center);
-        let (tx, ty) = hud.map(VIRTUAL_W / 2.0, 14.0, 1.0);
-        font.draw_outlined(gfx, &self.song.song, tx, ty, 26.0 * hud.zoom, [1.0; 4], Align::Center);
+        let (tx, ty) = hud.map(bar_x + bar_w / 2.0, bar_y + self.layout.score_offset_y, 1.0);
+        font.draw_outlined(gfx, &self.field.score_text(), tx, ty, self.layout.score_size * self.score_bop * hud.zoom, [1.0; 4], Align::Center);
+        let (tx, ty) = hud.map(self.layout.title_x, self.layout.title_y, 1.0);
+        font.draw_outlined(gfx, &self.song.song, tx, ty, self.layout.title_size * hud.zoom, [1.0; 4], Align::Center);
     }
 
     fn draw_touch_overlay(&self, ctx: &mut Ctx) {
@@ -1182,7 +1189,7 @@ impl PlayScene {
             let x = lane as f32 * lane_w;
             let shade = if held[lane] { alpha * 0.7 } else { alpha * 0.18 };
             ctx.gfx.rect(x + 2.0, 0.0, lane_w - 4.0, VIRTUAL_H, [1.0, 1.0, 1.0, shade * 0.5]);
-            ctx.font.draw(ctx.gfx, LANE_NAMES[lane], x + lane_w / 2.0, VIRTUAL_H - 60.0, 26.0, [1.0, 1.0, 1.0, alpha], Align::Center);
+            ctx.font.draw(ctx.gfx, LANE_NAMES[lane], x + lane_w / 2.0, self.layout.touch_label_y, self.layout.touch_label_size, [1.0, 1.0, 1.0, alpha], Align::Center);
         }
     }
 }
@@ -1196,9 +1203,9 @@ mod tests {
     fn default_strum_layout_matches_the_original() {
         let s = Settings::default();
         // Opponent on the left half, player on the right half, 112 px apart.
-        assert_eq!(strum_origin(&s, false, 0), (92.0, 50.0));
-        assert_eq!(strum_origin(&s, true, 0), (732.0, 50.0));
-        let (x1, _) = strum_origin(&s, true, 1);
+        assert_eq!(strum_origin(&Layout::default(), &s, false, 0), (92.0, 50.0));
+        assert_eq!(strum_origin(&Layout::default(), &s, true, 0), (732.0, 50.0));
+        let (x1, _) = strum_origin(&Layout::default(), &s, true, 1);
         assert!((x1 - 732.0 - SWAG_WIDTH).abs() < 1e-3);
     }
 
@@ -1206,15 +1213,15 @@ mod tests {
     fn down_scroll_moves_strums_to_the_bottom() {
         let mut s = Settings::default();
         s.down_scroll = true;
-        assert_eq!(strum_origin(&s, true, 0).1, VIRTUAL_H - 150.0);
+        assert_eq!(strum_origin(&Layout::default(), &s, true, 0).1, VIRTUAL_H - 150.0);
     }
 
     #[test]
     fn middle_scroll_centres_the_player() {
         let mut s = Settings::default();
         s.middle_scroll = true;
-        let first = strum_origin(&s, true, 0).0;
-        let last = strum_origin(&s, true, 3).0 + SWAG_WIDTH;
+        let first = strum_origin(&Layout::default(), &s, true, 0).0;
+        let last = strum_origin(&Layout::default(), &s, true, 3).0 + SWAG_WIDTH;
         assert!(((first + last) / 2.0 - VIRTUAL_W / 2.0).abs() < 8.0, "{first} {last}");
     }
 

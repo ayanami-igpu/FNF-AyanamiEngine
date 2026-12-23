@@ -1,0 +1,22 @@
+{
+  "strum_x": 42,
+  "strum_x_middle": -278,
+  "strum_y_up": 50,
+  "strum_y_down": 570,
+  "note_spacing": 112,
+  "opponent_offset_x": 0,
+  "opponent_offset_y": 0,
+  "player_offset_x": 0,
+  "player_offset_y": 0,
+  "health_bar_offset_x": 0,
+  "health_bar_y_up": 640.8,
+  "health_bar_y_down": 79.2,
+  "icon_scale": 1,
+  "score_offset_y": 40,
+  "score_size": 20,
+  "title_x": 640,
+  "title_y": 14,
+  "title_size": 26,
+  "touch_label_y": 660,
+  "touch_label_size": 26
+}

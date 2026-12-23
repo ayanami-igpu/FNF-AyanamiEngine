@@ -4,7 +4,7 @@
 # Requirements: Android SDK + NDK (ANDROID_HOME / ANDROID_NDK_HOME), a Rust
 # toolchain with the android targets, `cargo install cargo-ndk`, and Gradle.
 #
-#   tools/build-android.sh <path to FNF-AyanamiEngine/assets> [--release]
+#   tools/build-android.sh <assets path | --no-assets> [--release]
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -20,7 +20,13 @@ if [ "${2:-}" = "--release" ]; then
 fi
 
 rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
-tools/prepare-assets.sh "$assets" android/app/src/main/assets
+if [ "$assets" = "--no-assets" ]; then
+    # Small APK: the user copies the assets to /storage/emulated/0/Ayanami.
+    rm -rf android/app/src/main/assets
+    mkdir -p android/app/src/main/assets
+else
+    tools/prepare-assets.sh "$assets" android/app/src/main/assets
+fi
 
 # shellcheck disable=SC2086
 cargo ndk -t arm64-v8a -t armeabi-v7a -t x86_64 \

@@ -51,6 +51,18 @@ tools/build-android.sh assets --release  # release APK
 
 `tools/prepare-assets.sh` bundles a smaller copy of the assets (no `.mp3` duplicates, no videos: 543 MB down to about 288 MB). That is still more than Google Play allows in a base APK, so a Play Store release needs asset packs.
 
+### Small APK with imported assets
+
+```sh
+tools/build-android.sh --no-assets --release
+```
+
+Copy the **contents** of `assets/` to `/storage/emulated/0/Ayanami/`, then grant storage access on first launch and reopen the game.
+
+## HUD layout
+
+Edit `config/layout.json` in the asset folder (1280x720 coordinates). Changes apply the next time a song starts.
+
 ## iOS
 
 See [ios/README.md](ios/README.md) for building the static library and wiring it into an Xcode project.

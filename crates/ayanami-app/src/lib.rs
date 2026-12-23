@@ -1,5 +1,6 @@
 //! Window, renderer, audio and touch input for the Rust port of FNF-AyanamiEngine.
 
+mod layout;
 pub mod assets;
 pub mod audio;
 pub mod font;

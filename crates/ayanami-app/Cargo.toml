@@ -38,3 +38,4 @@ winit = { version = "0.30", default-features = false, features = ["rwh_06", "and
 android-activity = { version = "0.6", features = ["native-activity"] }
 ndk = "0.9"
 android_logger = "0.15"
+jni = "0.21"
