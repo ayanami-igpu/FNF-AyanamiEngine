@@ -21,6 +21,10 @@ A Rust rewrite of the Ayanami Engine (a Psych Engine fork) that runs on **Window
 
 Not included: Lua/HScript modding, chart and character editors, video cutscenes, Discord RPC, achievements and the mods menu. Only the week 1 stage has its background layers; other stages use a flat background with the characters placed from the stage JSON.
 
+## Assets
+
+Game assets are not stored in this repository. Extract every `ayanami-assets-*.zip` into `assets/` (desktop) or `/storage/emulated/0/Ayanami/` (Android), and build Android with `--no-assets`.
+
 ## Run on desktop
 
 Requires a recent stable Rust toolchain. On Linux install `libasound2-dev` and the X11/Wayland development packages first.

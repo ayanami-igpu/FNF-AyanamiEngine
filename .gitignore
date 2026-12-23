@@ -5,3 +5,7 @@
 /android/.gradle
 /ios/assets
 *.png.tmp
+
+# Game assets are distributed separately.
+/assets/*
+!/assets/config/
